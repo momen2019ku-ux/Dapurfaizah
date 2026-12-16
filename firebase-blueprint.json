@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Global site settings, hero, about section, and public business contact info for Dapur Faizah",
+      "type": "object",
+      "properties": {
+        "brandTagline": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "heroTitle": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "heroSubtitle": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "heroPrimaryCta": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "heroSecondaryCta": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "heroImage": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "heroBannerEyebrow": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "heroBannerCaption": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "trustItems": { "type": "array", "description": "Up to 4 trust indicator objects" },
+        "aboutEyebrow": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "aboutTitle": { "type": "string", "minLength": 5, "maxLength": 180 },
+        "aboutDescription": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "aboutImage": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "aboutPillars": { "type": "array", "description": "Up to 4 service pillar objects" },
+        "contactTitle": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "contactSubtitle": { "type": "string", "minLength": 5, "maxLength": 350 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 250 },
+        "operatingHours": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 25, "pattern": "^[0-9]+$" },
+        "whatsappDisplay": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "contactEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "instagramUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "facebookUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "mapsQuery": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "brandTagline",
+        "heroTitle",
+        "heroSubtitle",
+        "heroPrimaryCta",
+        "heroSecondaryCta",
+        "heroImage",
+        "aboutTitle",
+        "aboutDescription",
+        "address",
+        "whatsappNumber",
+        "isPublished",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "PackageItem": {
+      "title": "PackageItem",
+      "description": "Featured catering package shown in Paket Favorit",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "price": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "minOrder": { "type": "number" },
+        "items": { "type": "array", "description": "Included items list up to 12 entries" },
+        "featured": { "type": "boolean" },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "subtitle",
+        "price",
+        "unit",
+        "minOrder",
+        "items",
+        "featured",
+        "image",
+        "sortOrder",
+        "isPublished",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Catering menu item across categories",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["Nasi Kotak", "Catering Harian", "Snack Box", "Tumpeng", "Paket Acara", "Minuman"]
+        },
+        "description": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "price": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "minOrder": { "type": "number" },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "popular": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "category",
+        "description",
+        "price",
+        "unit",
+        "minOrder",
+        "image",
+        "popular",
+        "sortOrder",
+        "isPublished",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Masonry gallery item showcasing catering dishes, production, and delivery",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "caption": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "aspectClass": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "sortOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "title",
+        "category",
+        "caption",
+        "image",
+        "aspectClass",
+        "sortOrder",
+        "isPublished",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "TestimonialItem": {
+      "title": "TestimonialItem",
+      "description": "Customer testimonial displayed in slider",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "rating": { "type": "number" },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "orderContext": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sortOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "role",
+        "organization",
+        "rating",
+        "quote",
+        "initials",
+        "orderContext",
+        "sortOrder",
+        "isPublished",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question and answer",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "answer": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "sortOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["question", "answer", "sortOrder", "isPublished", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record keyed by user UID",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 150 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["email", "displayName", "addedAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Singleton site-wide hero, about, trust, and public store contact configuration"
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/PackageItem" },
+      "description": "Featured catering packages"
+    },
+    "/menu_items/{menuId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Full catering menu catalog"
+    },
+    "/gallery_items/{galleryId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Gallery items for masonry showcase and lightbox"
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/TestimonialItem" },
+      "description": "Customer testimonials"
+    },
+    "/faq_items/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Interactive FAQ items"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin user registry"
+    }
+  }
+}

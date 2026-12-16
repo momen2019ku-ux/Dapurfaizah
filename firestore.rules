@@ -1,0 +1,410 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection health check endpoint (read-only)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email == 'momen2019ku@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // --- Entity Validation Blueprints ---
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'brandTagline',
+          'heroTitle',
+          'heroSubtitle',
+          'heroPrimaryCta',
+          'heroSecondaryCta',
+          'heroImage',
+          'aboutTitle',
+          'aboutDescription',
+          'address',
+          'whatsappNumber',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'brandTagline',
+          'heroTitle',
+          'heroSubtitle',
+          'heroPrimaryCta',
+          'heroSecondaryCta',
+          'heroImage',
+          'heroBannerEyebrow',
+          'heroBannerCaption',
+          'trustItems',
+          'aboutEyebrow',
+          'aboutTitle',
+          'aboutDescription',
+          'aboutImage',
+          'aboutPillars',
+          'contactTitle',
+          'contactSubtitle',
+          'address',
+          'operatingHours',
+          'whatsappNumber',
+          'whatsappDisplay',
+          'contactEmail',
+          'instagramUrl',
+          'facebookUrl',
+          'tiktokUrl',
+          'mapsQuery',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isNonEmptyString(data.brandTagline, 2, 120)
+        && isNonEmptyString(data.heroTitle, 5, 180)
+        && isNonEmptyString(data.heroSubtitle, 5, 400)
+        && isNonEmptyString(data.heroPrimaryCta, 2, 40)
+        && isNonEmptyString(data.heroSecondaryCta, 2, 40)
+        && isNonEmptyString(data.heroImage, 1, 500)
+        && isOptionalString(data, 'heroBannerEyebrow', 80)
+        && isOptionalString(data, 'heroBannerCaption', 200)
+        && (!('trustItems' in data) || (
+          data.trustItems is list &&
+          data.trustItems.size() <= 4 &&
+          (data.trustItems.size() == 0 || (
+            data.trustItems[0] is map &&
+            data.trustItems[0].keys().hasAll(['label', 'detail']) &&
+            data.trustItems[0].keys().hasOnly(['label', 'detail']) &&
+            isNonEmptyString(data.trustItems[0].label, 1, 60) &&
+            isNonEmptyString(data.trustItems[0].detail, 1, 140)
+          ))
+        ))
+        && isOptionalString(data, 'aboutEyebrow', 80)
+        && isNonEmptyString(data.aboutTitle, 5, 180)
+        && isNonEmptyString(data.aboutDescription, 10, 1000)
+        && isOptionalString(data, 'aboutImage', 500)
+        && (!('aboutPillars' in data) || (
+          data.aboutPillars is list &&
+          data.aboutPillars.size() <= 4 &&
+          (data.aboutPillars.size() == 0 || (
+            data.aboutPillars[0] is map &&
+            data.aboutPillars[0].keys().hasAll(['title', 'description']) &&
+            data.aboutPillars[0].keys().hasOnly(['title', 'description']) &&
+            isNonEmptyString(data.aboutPillars[0].title, 2, 80) &&
+            isNonEmptyString(data.aboutPillars[0].description, 5, 300)
+          ))
+        ))
+        && isOptionalString(data, 'contactTitle', 140)
+        && isOptionalString(data, 'contactSubtitle', 350)
+        && isNonEmptyString(data.address, 5, 250)
+        && isOptionalString(data, 'operatingHours', 100)
+        && isNonEmptyString(data.whatsappNumber, 8, 25)
+        && data.whatsappNumber.matches('^[0-9]+$')
+        && isOptionalString(data, 'whatsappDisplay', 30)
+        && isOptionalString(data, 'contactEmail', 120)
+        && isOptionalString(data, 'instagramUrl', 300)
+        && isOptionalString(data, 'facebookUrl', 300)
+        && isOptionalString(data, 'tiktokUrl', 300)
+        && isOptionalString(data, 'mapsQuery', 200)
+        && data.isPublished is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidPackageItem(data) {
+      return data.keys().hasAll([
+          'name',
+          'subtitle',
+          'price',
+          'unit',
+          'minOrder',
+          'items',
+          'featured',
+          'image',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'subtitle',
+          'price',
+          'unit',
+          'minOrder',
+          'items',
+          'featured',
+          'image',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isNonEmptyString(data.name, 2, 100)
+        && isNonEmptyString(data.subtitle, 2, 200)
+        && data.price is number && data.price >= 0 && data.price <= 100000000
+        && isNonEmptyString(data.unit, 1, 30)
+        && data.minOrder is number && data.minOrder >= 1 && data.minOrder <= 10000
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 12
+        && isNonEmptyString(data.items[0], 1, 100)
+        && data.featured is bool
+        && isNonEmptyString(data.image, 1, 500)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublished is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMenuCategory(cat) {
+      return cat in ['Nasi Kotak', 'Catering Harian', 'Snack Box', 'Tumpeng', 'Paket Acara', 'Minuman'];
+    }
+
+    function isValidMenuItem(data) {
+      return data.keys().hasAll([
+          'name',
+          'category',
+          'description',
+          'price',
+          'unit',
+          'minOrder',
+          'image',
+          'popular',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'category',
+          'description',
+          'price',
+          'unit',
+          'minOrder',
+          'image',
+          'popular',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isNonEmptyString(data.name, 2, 120)
+        && isValidMenuCategory(data.category)
+        && isNonEmptyString(data.description, 5, 400)
+        && data.price is number && data.price >= 0 && data.price <= 100000000
+        && isNonEmptyString(data.unit, 1, 30)
+        && data.minOrder is number && data.minOrder >= 1 && data.minOrder <= 10000
+        && isNonEmptyString(data.image, 1, 500)
+        && data.popular is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublished is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'title',
+          'category',
+          'caption',
+          'image',
+          'aspectClass',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'category',
+          'caption',
+          'image',
+          'aspectClass',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isNonEmptyString(data.title, 2, 120)
+        && isNonEmptyString(data.category, 2, 60)
+        && isNonEmptyString(data.caption, 2, 300)
+        && isNonEmptyString(data.image, 1, 500)
+        && isNonEmptyString(data.aspectClass, 3, 40)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublished is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidTestimonialItem(data) {
+      return data.keys().hasAll([
+          'name',
+          'role',
+          'organization',
+          'rating',
+          'quote',
+          'initials',
+          'orderContext',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'role',
+          'organization',
+          'rating',
+          'quote',
+          'initials',
+          'orderContext',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isNonEmptyString(data.name, 2, 100)
+        && isNonEmptyString(data.role, 2, 100)
+        && isNonEmptyString(data.organization, 2, 120)
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isNonEmptyString(data.quote, 10, 600)
+        && isNonEmptyString(data.initials, 1, 4)
+        && isNonEmptyString(data.orderContext, 2, 120)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublished is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidFaqItem(data) {
+      return data.keys().hasAll([
+          'question',
+          'answer',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'question',
+          'answer',
+          'sortOrder',
+          'isPublished',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && isNonEmptyString(data.question, 5, 200)
+        && isNonEmptyString(data.answer, 5, 800)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublished is bool
+        && data.updatedAt == request.time
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'addedAt', 'addedBy'])
+        && data.keys().hasOnly(['email', 'displayName', 'addedAt', 'addedBy'])
+        && isNonEmptyString(data.email, 5, 150)
+        && isNonEmptyString(data.displayName, 1, 100)
+        && data.addedAt == request.time
+        && data.addedBy == request.auth.uid;
+    }
+
+    // --- Collection Rules ---
+
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(docId) && isAdmin() && isValidSiteContent(incoming());
+      allow update: if isValidId(docId) && isAdmin() && isValidSiteContent(incoming());
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(packageId) && isAdmin() && isValidPackageItem(incoming());
+      allow update: if isValidId(packageId) && isAdmin() && isValidPackageItem(incoming());
+      allow delete: if isValidId(packageId) && isAdmin();
+    }
+
+    match /menu_items/{menuId} {
+      allow get: if isValidId(menuId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(menuId) && isAdmin() && isValidMenuItem(incoming());
+      allow update: if isValidId(menuId) && isAdmin() && isValidMenuItem(incoming());
+      allow delete: if isValidId(menuId) && isAdmin();
+    }
+
+    match /gallery_items/{galleryId} {
+      allow get: if isValidId(galleryId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(galleryId) && isAdmin() && isValidGalleryItem(incoming());
+      allow update: if isValidId(galleryId) && isAdmin() && isValidGalleryItem(incoming());
+      allow delete: if isValidId(galleryId) && isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(testimonialId) && isAdmin() && isValidTestimonialItem(incoming());
+      allow update: if isValidId(testimonialId) && isAdmin() && isValidTestimonialItem(incoming());
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    match /faq_items/{faqId} {
+      allow get: if isValidId(faqId) && (resource == null || existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(faqId) && isAdmin() && isValidFaqItem(incoming());
+      allow update: if isValidId(faqId) && isAdmin() && isValidFaqItem(incoming());
+      allow delete: if isValidId(faqId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerified() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isBootstrappedOwner() && isValidAdminUser(incoming());
+      allow update: if isValidId(adminUid) && isBootstrappedOwner() && isValidAdminUser(incoming());
+      allow delete: if isValidId(adminUid) && isBootstrappedOwner();
+    }
+  }
+}

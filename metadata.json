@@ -1,0 +1,6 @@
+{
+  "name": "Dapur Faizah",
+  "description": "Katering rumahan berkualitas untuk keluarga, kantor, dan berbagai acara. Melayani nasi kotak, catering harian, snack box, dan tumpeng.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
