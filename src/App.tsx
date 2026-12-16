@@ -197,7 +197,7 @@ function DapurFaizahContent() {
         onOpenOrderModal={() => setIsOrderModalOpen(true)}
         cartCount={totalCartItems}
         isAdmin={cms.isAdmin}
-        isSignedIn={!!cms.user}
+        isSignedIn={cms.isAdmin}
         onOpenAdmin={handleOpenAdminTrigger}
       />
 
@@ -206,7 +206,7 @@ function DapurFaizahContent() {
         <div className="bg-[#1B5E20] text-white border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs sm:text-sm font-medium">
-              Mode Admin Aktif · <span className="text-[#FFB300]">{cms.user?.email}</span>
+              Mode Admin Aktif · <span className="text-[#FFB300]">{cms.adminUsername}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -347,10 +347,13 @@ function DapurFaizahContent() {
       <AdminLoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
-        onLoginGoogle={cms.loginWithGoogle}
+        onLoginCredentials={cms.loginWithCredentials}
+        onSetupCredentials={cms.setupAdminCredentials}
+        onRefreshStatus={cms.refreshAuthStatus}
         onLogout={cms.logout}
-        userEmail={cms.user?.email}
-        userUid={cms.user?.uid}
+        adminUsername={cms.adminUsername}
+        expectedUsername={cms.expectedUsername}
+        needsSetup={cms.needsSetup}
         isAdmin={cms.isAdmin}
         authBusy={cms.authBusy}
         authError={cms.authError}
@@ -367,9 +370,7 @@ function DapurFaizahContent() {
         galleryItems={cms.galleryItems}
         testimonials={cms.testimonials}
         faqItems={cms.faqItems}
-        adminUsers={cms.adminUsers}
-        isOwner={cms.isOwner}
-        userEmail={cms.user?.email}
+        adminUsername={cms.adminUsername}
         onSaveSiteContent={cms.saveSiteContent}
         onSavePackage={cms.savePackage}
         onDeletePackage={cms.deletePackage}
@@ -381,8 +382,6 @@ function DapurFaizahContent() {
         onDeleteTestimonial={cms.deleteTestimonial}
         onSaveFaq={cms.saveFaq}
         onDeleteFaq={cms.deleteFaq}
-        onAddAdminUser={cms.addAdminUser}
-        onRemoveAdminUser={cms.removeAdminUser}
         onLogout={async () => {
           setIsCmsOpen(false);
           await cms.logout();

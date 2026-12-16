@@ -33,14 +33,9 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
-    function isBootstrappedOwner() {
-      return isVerified() && request.auth.token.email == 'momen2019ku@gmail.com';
-    }
-
+    // Exclusively allow the single verified admin Google account
     function isAdmin() {
-      return isBootstrappedOwner() || (
-        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerified() && request.auth.token.email == 'momen2019ku@gmail.com';
     }
 
     function isNonEmptyString(val, minLen, maxLen) {
@@ -340,15 +335,6 @@ service cloud.firestore {
         && data.updatedBy == request.auth.uid;
     }
 
-    function isValidAdminUser(data) {
-      return data.keys().hasAll(['email', 'displayName', 'addedAt', 'addedBy'])
-        && data.keys().hasOnly(['email', 'displayName', 'addedAt', 'addedBy'])
-        && isNonEmptyString(data.email, 5, 150)
-        && isNonEmptyString(data.displayName, 1, 100)
-        && data.addedAt == request.time
-        && data.addedBy == request.auth.uid;
-    }
-
     // --- Collection Rules ---
 
     match /site_content/{docId} {
@@ -397,14 +383,6 @@ service cloud.firestore {
       allow create: if isValidId(faqId) && isAdmin() && isValidFaqItem(incoming());
       allow update: if isValidId(faqId) && isAdmin() && isValidFaqItem(incoming());
       allow delete: if isValidId(faqId) && isAdmin();
-    }
-
-    match /admins/{adminUid} {
-      allow get: if isValidId(adminUid) && (isAdmin() || (isVerified() && request.auth.uid == adminUid));
-      allow list: if isAdmin();
-      allow create: if isValidId(adminUid) && isBootstrappedOwner() && isValidAdminUser(incoming());
-      allow update: if isValidId(adminUid) && isBootstrappedOwner() && isValidAdminUser(incoming());
-      allow delete: if isValidId(adminUid) && isBootstrappedOwner();
     }
   }
 }

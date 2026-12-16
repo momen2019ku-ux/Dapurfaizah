@@ -190,18 +190,6 @@
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
       },
       "required": ["question", "answer", "sortOrder", "isPublished", "updatedAt", "updatedBy"]
-    },
-    "AdminUser": {
-      "title": "AdminUser",
-      "description": "Authorized admin record keyed by user UID",
-      "type": "object",
-      "properties": {
-        "email": { "type": "string", "minLength": 5, "maxLength": 150 },
-        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
-        "addedAt": { "type": "string", "format": "date-time" },
-        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
-      },
-      "required": ["email", "displayName", "addedAt", "addedBy"]
     }
   },
   "firestore": {
@@ -228,10 +216,6 @@
     "/faq_items/{faqId}": {
       "schema": { "$ref": "#/entities/FaqItem" },
       "description": "Interactive FAQ items"
-    },
-    "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Authorized admin user registry"
     }
   }
 }
